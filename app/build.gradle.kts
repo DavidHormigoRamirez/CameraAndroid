@@ -42,6 +42,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.constraintlayout:constraintlayout-compose:1.1.1")
     // PERMISOS EN COMPOSE
     implementation("com.google.accompanist:accompanist-permissions:0.37.3")
     // CAMARA

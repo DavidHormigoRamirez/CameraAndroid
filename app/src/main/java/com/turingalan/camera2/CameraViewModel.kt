@@ -1,6 +1,7 @@
 package com.turingalan.camera2
 
 import android.content.Context
+import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA
 import androidx.camera.core.CameraSelector.DEFAULT_FRONT_CAMERA
 import androidx.camera.core.Preview
@@ -16,7 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class CameraViewModel(): ViewModel() {
 
+    private lateinit var processCameraProvider: ProcessCameraProvider
     private val _surfaceRequest = MutableStateFlow<SurfaceRequest?>(null)
+    private var cameraSelector: CameraSelector = DEFAULT_BACK_CAMERA
 
     val surfaceRequest: StateFlow<SurfaceRequest?>
         get() = _surfaceRequest.asStateFlow()
@@ -27,11 +30,19 @@ class CameraViewModel(): ViewModel() {
         }
     }
 
-    suspend fun bindToCamera(context: Context,lifecycleOwner: LifecycleOwner) {
-        val processCameraProvider = ProcessCameraProvider.awaitInstance(context)
+    suspend fun bindToCamera(context: Context,lifecycleOwner: LifecycleOwner,
+
+    ) {
+        if (cameraSelector==DEFAULT_FRONT_CAMERA) {
+            cameraSelector = DEFAULT_BACK_CAMERA
+        }
+        else {
+            cameraSelector = DEFAULT_FRONT_CAMERA
+        }
+        processCameraProvider = ProcessCameraProvider.awaitInstance(context)
         processCameraProvider.bindToLifecycle(
             lifecycleOwner = lifecycleOwner,
-            DEFAULT_BACK_CAMERA,
+            cameraSelector = cameraSelector,
             cameraPreviewUseCase
         )
 
@@ -43,4 +54,10 @@ class CameraViewModel(): ViewModel() {
         }
 
     }
+
+    suspend fun unbindCamera() {
+        processCameraProvider.unbindAll()
+    }
+
+
 }
